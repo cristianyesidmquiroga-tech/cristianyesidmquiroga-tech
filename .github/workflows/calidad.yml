@@ -2,8 +2,11 @@ name: Calidad
 
 on:
   pull_request:
-  push:
     branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -32,7 +35,7 @@ jobs:
           persist-credentials: false
       - name: Archivos de codigo de maximo 700 lineas
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             BASE=$(git rev-list --max-parents=0 HEAD | tail -1)
